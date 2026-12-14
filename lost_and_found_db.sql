@@ -48,10 +48,10 @@ INSERT INTO `claims` (`id`, `item_id`, `user_id`, `message`, `status`, `created_
 
 -- --------------------------------------------------------
 
+-- 5-) Data Reengineering (missing index for user_id and foreign key for users)
 --
 -- Table structure for table `items`
 --
-
 CREATE TABLE `items` (
   `id` int(11) NOT NULL,
   `title` varchar(50) NOT NULL,
@@ -61,8 +61,37 @@ CREATE TABLE `items` (
   `image` varchar(255) DEFAULT NULL,
   `status` enum('open','claimed','closed') NOT NULL DEFAULT 'open',
   `user_id` int(11) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+
+  -- 1st Modification:
+  -- Add an index to user_id.
+  -- This helps the database retrieve items belonging
+  -- to a specific user more efficiently.
+  INDEX `idx_items_user_id` (`user_id`),
+
+  -- 2nd Modification:
+  -- Add a foreign key connecting items.user_id
+  -- to users.id.
+  -- This ensures that every item belongs to an
+  -- existing user.
+  CONSTRAINT `fk_items_user`
+    FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`id`)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+
+  -- Original primary key
+  PRIMARY KEY (`id`)
+
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_general_ci;
+
+-- Original AUTO_INCREMENT configuration
+ALTER TABLE `items`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
+  AUTO_INCREMENT=11;
+
 
 --
 -- Dumping data for table `items`

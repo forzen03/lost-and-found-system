@@ -50,14 +50,21 @@ if (isset($_GET['success'])) {
     }
 }
 
-$avatar_image = 'default.jpg';
-if (isset($_SESSION['image']) && $_SESSION['image'] !== '') {
-  $avatar_image = htmlspecialchars($_SESSION['image']);
-} else if (isset($_SESSION['image']) && $_SESSION['image'] === '') {
-  $avatar_image = 'default.jpg';
-} else {
-  $avatar_image = 'default.jpg';
-}
+// 3-) Program Structure Improvement:
+//Orginial Code : 
+// $avatar_image = 'default.jpg';
+// if (isset($_SESSION['image']) && $_SESSION['image'] !== '') {
+//   $avatar_image = htmlspecialchars($_SESSION['image']);
+// } else if (isset($_SESSION['image']) && $_SESSION['image'] === '') {
+//   $avatar_image = 'default.jpg';
+// } else {
+//   $avatar_image = 'default.jpg';
+// }
+
+//Improved Code :
+$avatar_image = !empty($_SESSION['image'])
+    ? htmlspecialchars($_SESSION['image'])
+    : 'default.jpg';
 ?>
 <!DOCTYPE html>
 <html lang="en">

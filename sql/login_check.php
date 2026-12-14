@@ -8,24 +8,56 @@ if (isset($_POST['login'])) {
     } else {
         $username = "";
     }
-
     $password = "";
     if (isset($_POST['password'])) {
         $password = $_POST['password'];
     } else {
         $password = "";
     }
+    // 1-) Source Code Translation: changing from old version to newer
 
-    $sql = "SELECT * FROM users WHERE username='$username'";
-    $result = mysqli_query($conn, $sql);
+    //Old Code (old version):
+    // $sql = "SELECT * FROM users WHERE username='$username'";
+    // $result = mysqli_query($conn, $sql);
+
+    // if ($result && mysqli_num_rows($result) > 0) {
+    //     $row = mysqli_fetch_assoc($result);
+    //     if ($password === $row['password']) {
+    //         $_SESSION['user_id'] = $row['id'];
+    //         $_SESSION['username'] = $row['username'];
+    //         $_SESSION['role'] = $row['role'];
+    //         $_SESSION['image'] = $row['profile_image'];
+    //         if ($row['role'] == "admin") {
+    //             header("Location: ../admin/dashboard.php");
+    //             exit();
+    //         } else {
+    //             header("Location: ../user/user_dashboard.php");
+    //             exit();
+    //         }
+    //     } else {
+    //         $error = "Incorrect password.";
+    //     }
+    // } else {
+    //     $error = "User not found.";
+    // }
+    //Improved Code: to prevent SQL Injection (newer PHP Version)
+    $stmt = mysqli_prepare($conn, "SELECT * FROM users WHERE username = ?");
+
+    mysqli_stmt_bind_param($stmt, "s", $username);
+
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
 
     if ($result && mysqli_num_rows($result) > 0) {
         $row = mysqli_fetch_assoc($result);
+
         if ($password === $row['password']) {
             $_SESSION['user_id'] = $row['id'];
             $_SESSION['username'] = $row['username'];
             $_SESSION['role'] = $row['role'];
             $_SESSION['image'] = $row['profile_image'];
+
             if ($row['role'] == "admin") {
                 header("Location: ../admin/dashboard.php");
                 exit();
@@ -33,13 +65,16 @@ if (isset($_POST['login'])) {
                 header("Location: ../user/user_dashboard.php");
                 exit();
             }
-        } else {
+        }   
+        else {
             $error = "Incorrect password.";
         }
     } else {
-        $error = "User not found.";
+    $error = "User not found.";
     }
-} else {
+    mysqli_stmt_close($stmt);
+    }
+else {
     $error = "Invalid request.";
 }
 ?>
